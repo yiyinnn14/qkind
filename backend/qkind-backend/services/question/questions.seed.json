@@ -1,7 +1,239 @@
+
+Questions.seed
+ · JSON
 [
-  { "topic": "Digital Safety", "type": "mcq", "text": "Mana password yang paling aman?", "options": ["12345678", "namaku2010", "T!ga_Kucing#84", "password"], "correctIndex": 2 },
-  { "topic": "Privacy", "type": "mcq", "text": "Data mana yang TIDAK boleh dibagikan ke orang asing online?", "options": ["Hobi favorit", "Nomor KTP/NIK", "Warna favorit", "Film favorit"], "correctIndex": 1 },
-  { "topic": "Cyberbullying", "type": "essay", "text": "Temanmu diejek di grup chat kelas. Apa yang akan kamu lakukan? Jelaskan." },
-  { "topic": "Hoax", "type": "mcq", "text": "Langkah pertama saat menerima berita mengejutkan di grup WhatsApp?", "options": ["Langsung sebar", "Cek sumber & fakta dulu", "Abaikan semua berita", "Tambah komentar"], "correctIndex": 1 },
-  { "topic": "Hoax", "type": "essay", "text": "Sebutkan 3 ciri berita hoaks dan cara memeriksanya." }
+  {
+    "topic": "Digital Safety",
+    "type": "mcq",
+    "text": "Mana password yang paling aman?",
+    "options": [
+      "12345678",
+      "namaku2010",
+      "T!ga_Kucing#84",
+      "password"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "topic": "Digital Safety",
+    "type": "mcq",
+    "text": "Kamu mendapat SMS: 'Selamat! Kamu menang hadiah, klik link ini untuk klaim.' Apa yang sebaiknya kamu lakukan?",
+    "options": [
+      "Klik link-nya",
+      "Abaikan dan hapus pesannya",
+      "Balas dengan data diri",
+      "Bagikan ke teman"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Digital Safety",
+    "type": "mcq",
+    "text": "Apa fungsi verifikasi dua langkah (2FA)?",
+    "options": [
+      "Mempercepat internet",
+      "Menambah lapisan keamanan saat login",
+      "Menghemat baterai",
+      "Menghapus virus"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Digital Safety",
+    "type": "mcq",
+    "text": "Kapan sebaiknya kamu memberikan kode OTP kepada orang lain?",
+    "options": [
+      "Saat diminta teman dekat",
+      "Saat diminta 'petugas bank' lewat telepon",
+      "Tidak pernah",
+      "Saat ada promo"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "topic": "Digital Safety",
+    "type": "essay",
+    "text": "Kenapa kita sebaiknya tidak memakai password yang sama untuk semua akun? Jelaskan."
+  },
+  {
+    "topic": "Digital Safety",
+    "type": "essay",
+    "text": "Sebutkan 3 kebiasaan aman saat memakai Wi-Fi publik (misalnya di kafe atau mal)."
+  },
+  {
+    "topic": "Privacy",
+    "type": "mcq",
+    "text": "Data mana yang TIDAK boleh dibagikan ke orang asing online?",
+    "options": [
+      "Hobi favorit",
+      "Nomor KTP/NIK",
+      "Warna favorit",
+      "Film favorit"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Privacy",
+    "type": "mcq",
+    "text": "Mengunggah foto tiket pesawat yang barcodenya terlihat itu berbahaya karena...",
+    "options": [
+      "Fotonya jadi buram",
+      "Orang lain bisa mengakses data pemesananmu",
+      "Tidak berbahaya sama sekali",
+      "Bikin kuota cepat habis"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Privacy",
+    "type": "mcq",
+    "text": "Aplikasi senter meminta izin akses kontak dan lokasi. Sikap yang tepat adalah...",
+    "options": [
+      "Izinkan semua",
+      "Tolak izin yang tidak dibutuhkan aplikasi",
+      "Matikan HP",
+      "Bagikan aplikasinya ke teman"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Privacy",
+    "type": "mcq",
+    "text": "Pengaturan akun media sosial mana yang paling menjaga privasi?",
+    "options": [
+      "Akun publik",
+      "Akun privat, hanya teman yang bisa melihat",
+      "Menampilkan nomor HP di bio",
+      "Selalu menyalakan lokasi di setiap postingan"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Privacy",
+    "type": "essay",
+    "text": "Apa yang dimaksud dengan jejak digital (digital footprint), dan kenapa kita harus berhati-hati dengannya?"
+  },
+  {
+    "topic": "Privacy",
+    "type": "essay",
+    "text": "Sebutkan 3 informasi pribadi yang sebaiknya tidak kamu posting di media sosial, beserta alasannya."
+  },
+  {
+    "topic": "Cyberbullying",
+    "type": "mcq",
+    "text": "Manakah yang termasuk cyberbullying?",
+    "options": [
+      "Memberi semangat di kolom komentar",
+      "Menyebarkan foto memalukan teman tanpa izin",
+      "Mengucapkan selamat ulang tahun",
+      "Berdiskusi tentang tugas"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Cyberbullying",
+    "type": "mcq",
+    "text": "Jika kamu menjadi korban cyberbullying, langkah pertama yang tepat adalah...",
+    "options": [
+      "Membalas dengan hinaan",
+      "Menyimpan bukti (screenshot) dan melapor ke orang dewasa yang dipercaya",
+      "Diam dan memendam sendiri",
+      "Menghapus semua akun saat itu juga"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Cyberbullying",
+    "type": "mcq",
+    "text": "Kamu melihat temanmu dijadikan bahan ejekan di media sosial. Sikap yang baik adalah...",
+    "options": [
+      "Ikut berkomentar supaya seru",
+      "Memberi like pada postingan itu",
+      "Tidak ikut menyebarkan, mendukung teman, dan melaporkan postingannya",
+      "Pura-pura tidak tahu"
+    ],
+    "correctIndex": 2
+  },
+  {
+    "topic": "Cyberbullying",
+    "type": "mcq",
+    "text": "Fitur apa yang bisa dipakai untuk menghentikan pelaku agar tidak bisa menghubungimu lagi?",
+    "options": [
+      "Block dan report",
+      "Follow balik",
+      "Mode gelap",
+      "Story"
+    ],
+    "correctIndex": 0
+  },
+  {
+    "topic": "Cyberbullying",
+    "type": "essay",
+    "text": "Temanmu diejek di grup chat kelas. Apa yang akan kamu lakukan? Jelaskan."
+  },
+  {
+    "topic": "Cyberbullying",
+    "type": "essay",
+    "text": "Apa dampak cyberbullying bagi korbannya? Sebutkan minimal 2 dampak."
+  },
+  {
+    "topic": "Hoax",
+    "type": "mcq",
+    "text": "Langkah pertama saat menerima berita mengejutkan di grup WhatsApp?",
+    "options": [
+      "Langsung sebar",
+      "Cek sumber & fakta dulu",
+      "Abaikan semua berita",
+      "Tambah komentar"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Hoax",
+    "type": "mcq",
+    "text": "Kamu menerima pesan berantai: 'Bagikan ke 10 grup atau akunmu diblokir!'. Pesan ini kemungkinan besar...",
+    "options": [
+      "Informasi resmi",
+      "Hoaks",
+      "Pengumuman sekolah",
+      "Berita terpercaya"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Hoax",
+    "type": "mcq",
+    "text": "Mana yang termasuk ciri judul berita hoaks?",
+    "options": [
+      "Bahasanya netral dan jelas",
+      "Memakai huruf kapital semua dan banyak tanda seru",
+      "Mencantumkan nama penulis dan tanggal",
+      "Berasal dari media resmi"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Hoax",
+    "type": "mcq",
+    "text": "Cara paling tepat memeriksa kebenaran sebuah foto yang viral adalah...",
+    "options": [
+      "Melihat jumlah like-nya",
+      "Mencarinya dengan pencarian gambar (reverse image search)",
+      "Bertanya ke pengirimnya saja",
+      "Percaya kalau banyak yang membagikan"
+    ],
+    "correctIndex": 1
+  },
+  {
+    "topic": "Hoax",
+    "type": "essay",
+    "text": "Sebutkan 3 ciri berita hoaks dan cara memeriksanya."
+  },
+  {
+    "topic": "Hoax",
+    "type": "essay",
+    "text": "Kenapa hoaks bisa berbahaya bagi masyarakat? Berikan satu contoh."
+  }
 ]
+This response didn’t load.
+You are out of free messages until 3:20 PM.
