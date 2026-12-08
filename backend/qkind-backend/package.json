@@ -1,0 +1,17 @@
+{
+  "name": "qkind-backend",
+  "version": "1.0.0",
+  "description": "Backend QKind (microservice sederhana): gateway, auth, room, question, score",
+  "scripts": {
+    "start": "node start-all.js",
+    "test:flow": "node test-flow.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "http-proxy-middleware": "^2.0.6",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

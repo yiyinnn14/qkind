@@ -1,0 +1,7 @@
+[
+  { "topic": "Digital Safety", "type": "mcq", "text": "Mana password yang paling aman?", "options": ["12345678", "namaku2010", "T!ga_Kucing#84", "password"], "correctIndex": 2 },
+  { "topic": "Privacy", "type": "mcq", "text": "Data mana yang TIDAK boleh dibagikan ke orang asing online?", "options": ["Hobi favorit", "Nomor KTP/NIK", "Warna favorit", "Film favorit"], "correctIndex": 1 },
+  { "topic": "Cyberbullying", "type": "essay", "text": "Temanmu diejek di grup chat kelas. Apa yang akan kamu lakukan? Jelaskan." },
+  { "topic": "Hoax", "type": "mcq", "text": "Langkah pertama saat menerima berita mengejutkan di grup WhatsApp?", "options": ["Langsung sebar", "Cek sumber & fakta dulu", "Abaikan semua berita", "Tambah komentar"], "correctIndex": 1 },
+  { "topic": "Hoax", "type": "essay", "text": "Sebutkan 3 ciri berita hoaks dan cara memeriksanya." }
+]
