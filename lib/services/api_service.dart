@@ -32,6 +32,11 @@ class ApiService {
 
   /// Token login (guru) atau token join (siswa). Diisi otomatis.
   String? _token;
+  String? get sessionToken => _token;
+
+  void restoreSession(String? token) {
+    _token = token;
+  }
   bool get isLoggedIn => _token != null;
 
   void logout() => _token = null;

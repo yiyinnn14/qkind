@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
+
 import '../models/room.dart';
 import '../models/player.dart';
 import '../models/question.dart';
 import '../models/answer.dart';
 import '../models/score.dart';
+import '../services/api_service.dart';
 
 class GameProvider extends ChangeNotifier {
+  final ApiService _api = ApiService.instance;
+
   Room? activeRoom;
+  Question? activeQuestion;
 
   List<Player> players = [];
   List<Question> questions = [];
   List<Answer> answers = [];
   List<Score> scores = [];
+  List<String> topics = [];
+
+  Player? onlinePlayer;
 
   int currentPlayerIndex = 0;
-
-  Question? activeQuestion;
 
   void createRoom(Room room) {
     activeRoom = room;
@@ -24,6 +30,7 @@ class GameProvider extends ChangeNotifier {
     answers = [];
     scores = [];
     activeQuestion = null;
+    onlinePlayer = null;
     currentPlayerIndex = 0;
 
     notifyListeners();
@@ -36,12 +43,8 @@ class GameProvider extends ChangeNotifier {
 
     players.add(player);
 
-    scores.add(
-      Score(
-        playerId: player.id,
-        roomPin: player.roomPin,
-      ),
-    );
+    scores.add(Score(playerId: player.id, roomPin: player.roomPin));
+
     if (players.length == 1) {
       currentPlayerIndex = 0;
     }
@@ -52,6 +55,7 @@ class GameProvider extends ChangeNotifier {
   void addQuestion(Question question) {
     if (activeRoom == null) return;
     if (question.roomPin != activeRoom!.pin) return;
+
     questions.add(question);
 
     notifyListeners();
@@ -62,28 +66,32 @@ class GameProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
   void submitAnswer(Answer answer) {
     if (activeQuestion == null) return;
     if (answer.questionId != activeQuestion!.id) return;
-    if (!players.any((player) => player.id == answer.playerId)) return;
+
+    if (!players.any((player) => player.id == answer.playerId)) {
+      return;
+    }
+
     if (answers.any(
-          (existingAnswer) =>
-      existingAnswer.questionId == answer.questionId &&
+      (existingAnswer) =>
+          existingAnswer.questionId == answer.questionId &&
           existingAnswer.playerId == answer.playerId,
     )) {
       return;
     }
+
     answers.add(answer);
 
     notifyListeners();
   }
 
   void markCorrect(String playerId) {
-    final index = scores.indexWhere(
-          (score) => score.playerId == playerId,
-    );
+    final index = scores.indexWhere((score) => score.playerId == playerId);
+
     if (index == -1) return;
+
     final oldScore = scores[index];
 
     scores[index] = Score(
@@ -99,10 +107,10 @@ class GameProvider extends ChangeNotifier {
   }
 
   void markWrong(String playerId) {
-    final index = scores.indexWhere(
-          (score) => score.playerId == playerId,
-    );
+    final index = scores.indexWhere((score) => score.playerId == playerId);
+
     if (index == -1) return;
+
     final oldScore = scores[index];
 
     scores[index] = Score(
@@ -119,11 +127,12 @@ class GameProvider extends ChangeNotifier {
 
   void resetGame() {
     activeRoom = null;
+    activeQuestion = null;
+    onlinePlayer = null;
     players = [];
     questions = [];
     answers = [];
     scores = [];
-    activeQuestion = null;
     currentPlayerIndex = 0;
 
     notifyListeners();
@@ -131,7 +140,9 @@ class GameProvider extends ChangeNotifier {
 
   void nextPlayer() {
     if (players.isEmpty) return;
+
     currentPlayerIndex++;
+
     if (currentPlayerIndex >= players.length) {
       currentPlayerIndex = 0;
     }
@@ -141,6 +152,200 @@ class GameProvider extends ChangeNotifier {
 
   Player? get currentPlayer {
     if (players.isEmpty) return null;
+
     return players[currentPlayerIndex];
+  }
+
+  Future<void> createRoomOnline() async {
+    final response = await _api.createRoom();
+
+    createRoom(Room.fromJson(response));
+  }
+
+  Future<void> joinRoomOnline({
+    required String pin,
+    required String name,
+  }) async {
+    final response = await _api.joinRoom(pin: pin, name: name);
+
+    createRoom(
+      Room.fromJson(Map<String, dynamic>.from(response['room'] as Map)),
+    );
+
+    onlinePlayer = Player.fromJson(
+      Map<String, dynamic>.from(response['player'] as Map),
+      roomPin: pin,
+    );
+
+    await refreshRoomOnline();
+  }
+
+  Future<void> refreshRoomOnline() async {
+    final pin = activeRoom?.pin;
+
+    if (pin == null) return;
+
+    final response = await _api.getRoom(pin);
+
+    if (activeRoom?.pin != pin) return;
+
+    final room = Room.fromJson(response);
+
+    activeRoom = room;
+    activeQuestion = room.activeQuestion;
+
+    players = (response['players'] as List? ?? [])
+        .map(
+          (player) => Player.fromJson(
+            Map<String, dynamic>.from(player as Map),
+            roomPin: pin,
+          ),
+        )
+        .toList();
+
+    if (currentPlayerIndex >= players.length) {
+      currentPlayerIndex = 0;
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> loadTopicsOnline() async {
+    final response = await _api.getTopics();
+
+    topics = response.map((topic) => topic.toString()).toList();
+
+    notifyListeners();
+  }
+
+  Future<void> loadQuestionsOnline({String? topic, String? type}) async {
+    final pin = activeRoom?.pin ?? '';
+
+    final response = await _api.getQuestions(topic: topic, type: type);
+
+    questions = response
+        .map(
+          (question) => Question.fromJson(
+            Map<String, dynamic>.from(question as Map),
+            roomPin: pin,
+          ),
+        )
+        .toList();
+
+    notifyListeners();
+  }
+
+  Future<void> createQuestionOnline({
+    required String topic,
+    required String type,
+    required String text,
+    List<String>? options,
+    int? correctIndex,
+    String? imageUrl,
+  }) async {
+    await _api.createQuestion(
+      topic: topic,
+      type: type,
+      text: text,
+      options: options,
+      correctIndex: correctIndex,
+      imageUrl: imageUrl,
+    );
+
+    await loadQuestionsOnline();
+  }
+
+  Future<void> showQuestionOnline({String? questionId, String? topic}) async {
+    final pin = activeRoom?.pin;
+
+    if (pin == null) {
+      throw StateError('Room belum tersedia.');
+    }
+
+    await _api.showQuestion(pin, questionId: questionId, topic: topic);
+
+    await refreshRoomOnline();
+  }
+
+  Future<Answer> submitAnswerOnline({
+    required String questionId,
+    required Object answer,
+  }) async {
+    final response = await _api.submitAnswer(
+      questionId: questionId,
+      answer: answer,
+    );
+
+    final submittedAnswer = Answer.fromJson(response);
+
+    final index = answers.indexWhere((item) => item.id == submittedAnswer.id);
+
+    if (index == -1) {
+      answers.add(submittedAnswer);
+    } else {
+      answers[index] = submittedAnswer;
+    }
+
+    notifyListeners();
+
+    return submittedAnswer;
+  }
+
+  Future<void> loadAnswersOnline({String? questionId}) async {
+    final pin = activeRoom?.pin;
+
+    if (pin == null) return;
+
+    final response = await _api.getAnswers(pin, questionId: questionId);
+
+    answers = response
+        .map(
+          (answer) => Answer.fromJson(Map<String, dynamic>.from(answer as Map)),
+        )
+        .toList();
+
+    notifyListeners();
+  }
+
+  Future<void> gradeAnswerOnline({
+    required String answerId,
+    required bool correct,
+  }) async {
+    await _api.grade(answerId: answerId, correct: correct);
+
+    await loadAnswersOnline();
+
+    await refreshLeaderboardOnline();
+  }
+
+  Future<void> refreshLeaderboardOnline() async {
+    final pin = activeRoom?.pin;
+
+    if (pin == null) return;
+
+    final response = await _api.getLeaderboard(pin);
+
+    scores = response
+        .map(
+          (score) => Score.fromJson(
+            Map<String, dynamic>.from(score as Map),
+            roomPin: pin,
+          ),
+        )
+        .toList();
+
+    notifyListeners();
+  }
+
+  Future<void> endRoomOnline() async {
+    final pin = activeRoom?.pin;
+
+    if (pin == null) return;
+
+    await _api.endRoom(pin);
+
+    await refreshRoomOnline();
+
+    await refreshLeaderboardOnline();
   }
 }
