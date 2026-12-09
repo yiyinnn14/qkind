@@ -4,8 +4,11 @@ import '../models/player.dart';
 import '../models/question.dart';
 import '../models/answer.dart';
 import '../models/score.dart';
+import '../services/api_service.dart';
 
 class GameProvider extends ChangeNotifier {
+  final ApiService api = ApiService();
+
   Room? activeRoom;
 
   List<Player> players = [];
@@ -16,6 +19,65 @@ class GameProvider extends ChangeNotifier {
   int currentPlayerIndex = 0;
 
   Question? activeQuestion;
+
+Future<void> joinRoom(String pin, String name) async {
+  try {
+    final data = await api.joinRoom(pin, name);
+
+    final playerData = data['player'];
+
+    final player = Player(
+      id: playerData['id'],
+      name: playerData['name'],
+      roomPin: pin,
+    );
+
+    addPlayer(player);
+
+    notifyListeners();
+  } catch (e) {
+    throw Exception('Gagal bergabung ke room: $e');
+  }
+}
+
+Future<Map<String, dynamic>> watchRoom(String pin) async {
+  try {
+    final data = await api.watchRoom(pin);
+
+    notifyListeners();
+
+    return data;
+  } catch (e) {
+    throw Exception('Gagal memantau room: $e');
+  }
+}
+
+Future<Map<String, dynamic>> getActiveQuestion(String pin) async {
+  try {
+    final data = await api.getActiveQuestion(pin);
+
+    notifyListeners();
+
+    return data;
+  } catch (e) {
+    throw Exception('Gagal mengambil soal aktif: $e');
+  }
+}
+
+Future<Map<String, dynamic>> sendAnswer(
+  String questionId,
+  dynamic answer,
+) async {
+  try {
+    final data = await api.submitAnswer(questionId, answer);
+
+    notifyListeners();
+
+    return data;
+  } catch (e) {
+    throw Exception('Gagal mengirim jawaban: $e');
+  }
+}
 
   void createRoom(Room room) {
     activeRoom = room;
