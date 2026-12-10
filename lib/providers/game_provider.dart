@@ -348,4 +348,39 @@ class GameProvider extends ChangeNotifier {
 
     await refreshLeaderboardOnline();
   }
+
+  // STUDENT SCREEN COMPATIBILITY
+
+  Future<void> joinRoom(String pin, String name) async {
+    await joinRoomOnline(pin: pin, name: name);
+  }
+
+  Future<Map<String, dynamic>> watchRoom(String pin) async {
+    final data = await _api.getRoom(pin);
+    return data;
+  }
+
+  Future<Map<String, dynamic>> getActiveQuestion(String pin) async {
+    return await _api.getActiveQuestion(pin);
+  }
+
+  Future<Map<String, dynamic>> sendAnswer(
+    String questionId,
+    Object answer,
+  ) async {
+    final result = await submitAnswerOnline(
+      questionId: questionId,
+      answer: answer,
+    );
+
+    return {
+      'id': result.id,
+      'questionId': result.questionId,
+      'playerId': result.playerId,
+      'pin': result.roomPin,
+      'answer': answer,
+      'status': result.status,
+      'name': result.playerName,
+    };
+  }
 }
