@@ -28,7 +28,7 @@ class ApiService {
   ///  - Emulator Android : http://10.0.2.2:4000
   ///  - HP asli          : http://IP-LAPTOP-SELIN:4000  (satu WiFi)
   ///  - Web / Windows    : http://localhost:4000
-  String baseUrl = 'http://10.0.2.2:4000';
+  String baseUrl = 'http://172.20.10.3:4000';
 
   /// Token login (guru) atau token join (siswa). Diisi otomatis.
   String? _token;

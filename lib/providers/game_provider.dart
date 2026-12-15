@@ -157,10 +157,24 @@ class GameProvider extends ChangeNotifier {
   }
 
   Future<void> createRoomOnline() async {
-    final response = await _api.createRoom();
-
-    createRoom(Room.fromJson(response));
+    if (!ApiService.instance.isLoggedIn) {
+    try {
+      await ApiService.instance.registerTeacher(
+        name: 'Teacher QKind',
+        email: 'teacher@qkind.com',
+        password: 'password123',
+      );
+    } catch (_) {
+      await ApiService.instance.loginTeacher(
+        email: 'teacher@qkind.com',
+        password: 'password123',
+      );
+    }
   }
+
+  final response = await _api.createRoom();
+  createRoom(Room.fromJson(response));
+}
 
   Future<void> joinRoomOnline({
     required String pin,
@@ -235,25 +249,43 @@ class GameProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> createQuestionOnline({
-    required String topic,
-    required String type,
-    required String text,
-    List<String>? options,
-    int? correctIndex,
-    String? imageUrl,
-  }) async {
-    await _api.createQuestion(
-      topic: topic,
-      type: type,
-      text: text,
-      options: options,
-      correctIndex: correctIndex,
-      imageUrl: imageUrl,
-    );
-
-    await loadQuestionsOnline();
+  
+Future<void> createQuestionOnline({
+  required String topic,
+  required String type,
+  required String text,
+  List<String>? options,
+  int? correctIndex,
+  String? imageUrl,
+}) async {
+  // Pastikan guru sudah login sebelum menyimpan soal.
+  if (!ApiService.instance.isLoggedIn) {
+    try {
+      await ApiService.instance.registerTeacher(
+        name: 'Teacher QKind',
+        email: 'teacher@qkind.com',
+        password: 'password123',
+      );
+    } catch (_) {
+      await ApiService.instance.loginTeacher(
+        email: 'teacher@qkind.com',
+        password: 'password123',
+      );
+    }
   }
+
+  await _api.createQuestion(
+    topic: topic,
+    type: type,
+    text: text,
+    options: options,
+    correctIndex: correctIndex,
+    imageUrl: imageUrl,
+  );
+
+  await loadQuestionsOnline();
+}
+
 
   Future<void> showQuestionOnline({String? questionId, String? topic}) async {
     final pin = activeRoom?.pin;

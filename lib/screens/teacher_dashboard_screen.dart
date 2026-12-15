@@ -5,6 +5,7 @@ import 'question_bank_screen.dart';
 import 'host_quiz_screen.dart';
 import 'evaluation_screen.dart';
 import 'leaderboard_screen.dart';
+import 'question_bank_list_screen.dart';
 
 class TeacherDashboardScreen extends StatelessWidget {
   const TeacherDashboardScreen({super.key});
@@ -84,7 +85,7 @@ class TeacherDashboardScreen extends StatelessWidget {
                     color: yellowColor,
                     onTap: () => openPage(
                       context,
-                      const QuestionBankScreen(),
+                      const QuestionBankListScreen(),
                     ),
                   ),
 
