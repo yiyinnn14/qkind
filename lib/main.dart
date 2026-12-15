@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/game_provider.dart';
+import 'screens/home_screen.dart';
 
 void main() {
   runApp(
@@ -22,11 +24,7 @@ class QKindApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: const Scaffold(
-        body: Center(
-          child: Text('QKind App'),
-        ),
-      ),
+      home: const HomeScreen(),
     );
   }
 }
