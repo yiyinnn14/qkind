@@ -1,5 +1,6 @@
 
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -54,7 +55,11 @@ class _AnswerScreenState extends State<AnswerScreen> {
         currentQuestion['id']?.toString() ??
         currentQuestion['questionId']?.toString();
 
-    // Memeriksa perubahan soal setiap 2 detik.
+    debugPrint('Answer Screen dimulai.');
+    debugPrint('PIN: ${widget.pin}');
+    debugPrint('Ronde awal: $currentRound');
+
+    // Periksa perubahan soal setiap 2 detik.
     questionTimer = Timer.periodic(
       const Duration(seconds: 2),
       (timer) {
@@ -79,65 +84,67 @@ class _AnswerScreenState extends State<AnswerScreen> {
     try {
       final provider = context.read<GameProvider>();
 
+      // 1. Periksa kondisi room.
       final roomData = await provider.watchRoom(widget.pin);
 
       if (!mounted) return;
 
-      // Memeriksa apakah permainan sudah selesai.
+      debugPrint(
+        'Room status: ${roomData['status']}, '
+        'round: ${roomData['round']}',
+      );
+
+      // 2. Periksa apakah permainan sudah selesai.
       if (roomData['status'] == 'finished') {
         setState(() {
           isGameFinished = true;
         });
 
         questionTimer?.cancel();
+
+        debugPrint('Permainan telah selesai.');
         return;
       }
 
-      // Mengambil nomor ronde terbaru.
+      // 3. Baca nomor ronde terbaru.
       final newRound =
-          (roomData['round'] as num).toInt();
+          int.tryParse('${roomData['round']}') ?? currentRound;
 
-      final roomQuestion = roomData['activeQuestion'];
+      // 4. Jika belum ada ronde baru, hentikan pemeriksaan.
+      if (newRound <= currentRound) return;
 
-      final roomQuestionId = roomQuestion is Map
-          ? (roomQuestion['id'] ??
-                  roomQuestion['questionId'])
-              ?.toString()
-          : null;
+      debugPrint('Ronde baru terdeteksi: $newRound');
 
-      // Memeriksa apakah ronde atau ID soal berubah.
-      final bool isNewQuestion =
-          newRound > currentRound ||
-          (roomQuestionId != null &&
-              roomQuestionId != currentQuestionId);
-
-      if (!isNewQuestion) return;
-
+      // 5. Ambil soal terbaru dari backend.
       final response =
           await provider.getActiveQuestion(widget.pin);
 
       if (!mounted || isGameFinished) return;
 
       final responseRound =
-          (response['round'] as num).toInt();
+          int.tryParse('${response['round']}') ?? 0;
 
       final newQuestion = response['question'];
 
-      if (newQuestion == null) return;
+      if (newQuestion == null) {
+        debugPrint('Soal baru belum tersedia.');
+        return;
+      }
 
       final updatedQuestion =
           Map<String, dynamic>.from(newQuestion);
+
+      // Pastikan respons masih berisi ronde yang lebih baru.
+      if (responseRound <= currentRound) {
+        debugPrint('Respons soal belum menunjukkan ronde baru.');
+        return;
+      }
 
       final updatedQuestionId =
           updatedQuestion['id']?.toString() ??
           updatedQuestion['questionId']?.toString();
 
-      // Pastikan soal benar-benar berbeda atau ronde berubah.
-      if (responseRound <= currentRound &&
-          updatedQuestionId == currentQuestionId) {
-        return;
-      }
-
+      // 6. Perbarui soal dan reset jawaban siswa.
       setState(() {
         currentQuestion = updatedQuestion;
 
@@ -146,15 +153,21 @@ class _AnswerScreenState extends State<AnswerScreen> {
 
         questionVersion++;
 
-        // Reset jawaban sebelumnya.
         selectedAnswer = null;
         answerController.clear();
 
         isSubmitted = false;
         isLoading = false;
       });
-    } catch (e) {
-      // Polling akan mencoba kembali pada pemeriksaan berikutnya.
+
+      debugPrint(
+        'Soal berhasil diperbarui ke ronde $responseRound.',
+      );
+      debugPrint('ID soal baru: $updatedQuestionId');
+    } catch (e, stackTrace) {
+      // Tampilkan error agar masalah polling tidak tersembunyi.
+      debugPrint('Polling error: $e');
+      debugPrint('$stackTrace');
     } finally {
       isChecking = false;
     }
@@ -209,6 +222,7 @@ class _AnswerScreenState extends State<AnswerScreen> {
         ? selectedAnswer
         : answerController.text.trim();
 
+    // Simpan versi soal saat jawaban dikirim.
     final submittedVersion = questionVersion;
 
     setState(() {
@@ -223,7 +237,7 @@ class _AnswerScreenState extends State<AnswerScreen> {
 
       if (!mounted) return;
 
-      // Hanya memperbarui status jika soal belum berubah.
+      // Jangan mengubah status jika soal sudah berganti.
       if (submittedVersion == questionVersion) {
         setState(() {
           isSubmitted = true;
@@ -351,7 +365,9 @@ class _AnswerScreenState extends State<AnswerScreen> {
                       title: Text(options[index].toString()),
                       value: index,
                       groupValue: selectedAnswer,
-                      onChanged: isSubmitted || isLoading
+                      onChanged: isSubmitted ||
+                              isLoading ||
+                              isGameFinished
                           ? null
                           : (value) {
                               setState(() {
@@ -367,7 +383,9 @@ class _AnswerScreenState extends State<AnswerScreen> {
             else
               TextField(
                 controller: answerController,
-                enabled: !isSubmitted && !isLoading,
+                enabled: !isSubmitted &&
+                    !isLoading &&
+                    !isGameFinished,
                 maxLines: 4,
                 decoration: const InputDecoration(
                   labelText: 'Your Answer',

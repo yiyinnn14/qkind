@@ -1,6 +1,9 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'providers/game_provider.dart';
+import 'screens/join_screen.dart';
 
 void main() {
   runApp(
@@ -21,12 +24,9 @@ class QKindApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.blue,
+        useMaterial3: true,
       ),
-      home: const Scaffold(
-        body: Center(
-          child: Text('QKind App'),
-        ),
-      ),
+      home: const JoinScreen(),
     );
   }
 }
