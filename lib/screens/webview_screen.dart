@@ -4,7 +4,12 @@ import 'package:webview_flutter/webview_flutter.dart';
 class MateriWebviewScreen extends StatefulWidget {
   final String url;
   final String judul;
-  const MateriWebviewScreen({super.key, required this.url, required this.judul});
+
+  const MateriWebviewScreen({
+    super.key,
+    this.url = 'https://beinternetawesome.withgoogle.com/id_id',
+    this.judul = 'Learning Materials',
+  });
 
   @override
   State<MateriWebviewScreen> createState() => _MateriWebviewScreenState();
