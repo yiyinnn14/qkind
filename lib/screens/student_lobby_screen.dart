@@ -80,6 +80,7 @@ class _StudentLobbyScreenState
             builder: (context) => AnswerScreen(
               pin: widget.pin,
               questionData: questionData['question'],
+              initialRound: (questionData['round'] as num).toInt(),
             ),
           ),
         );
