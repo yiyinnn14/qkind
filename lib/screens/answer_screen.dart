@@ -29,6 +29,8 @@ class _AnswerScreenState extends State<AnswerScreen> {
   int currentRound = 0;
   int questionVersion = 0;
 
+  String? currentQuestionId;
+
   int? selectedAnswer;
 
   bool isChecking = false;
@@ -48,9 +50,13 @@ class _AnswerScreenState extends State<AnswerScreen> {
 
     currentRound = widget.initialRound;
 
-    // Memeriksa soal baru setiap 3 detik
+    currentQuestionId =
+        currentQuestion['id']?.toString() ??
+        currentQuestion['questionId']?.toString();
+
+    // Memeriksa perubahan soal setiap 2 detik.
     questionTimer = Timer.periodic(
-      const Duration(seconds: 3),
+      const Duration(seconds: 2),
       (timer) {
         checkForUpdates();
       },
@@ -64,7 +70,7 @@ class _AnswerScreenState extends State<AnswerScreen> {
     super.dispose();
   }
 
-  // Memeriksa soal baru dan status permainan
+  // Memeriksa soal baru dan status permainan.
   Future<void> checkForUpdates() async {
     if (isChecking || isGameFinished) return;
 
@@ -73,12 +79,11 @@ class _AnswerScreenState extends State<AnswerScreen> {
     try {
       final provider = context.read<GameProvider>();
 
-      // Mengambil kondisi room
       final roomData = await provider.watchRoom(widget.pin);
 
       if (!mounted) return;
 
-      // Memeriksa apakah permainan selesai
+      // Memeriksa apakah permainan sudah selesai.
       if (roomData['status'] == 'finished') {
         setState(() {
           isGameFinished = true;
@@ -88,46 +93,74 @@ class _AnswerScreenState extends State<AnswerScreen> {
         return;
       }
 
-      // Memeriksa nomor soal
-      final newRound = (roomData['round'] as num).toInt();
+      // Mengambil nomor ronde terbaru.
+      final newRound =
+          (roomData['round'] as num).toInt();
 
-      if (newRound > currentRound) {
-        final response =
-            await provider.getActiveQuestion(widget.pin);
+      final roomQuestion = roomData['activeQuestion'];
 
-        if (!mounted || isGameFinished) return;
+      final roomQuestionId = roomQuestion is Map
+          ? (roomQuestion['id'] ??
+                  roomQuestion['questionId'])
+              ?.toString()
+          : null;
 
-        final responseRound =
-            (response['round'] as num).toInt();
+      // Memeriksa apakah ronde atau ID soal berubah.
+      final bool isNewQuestion =
+          newRound > currentRound ||
+          (roomQuestionId != null &&
+              roomQuestionId != currentQuestionId);
 
-        final newQuestion = response['question'];
+      if (!isNewQuestion) return;
 
-        if (responseRound > currentRound &&
-            newQuestion != null) {
-          setState(() {
-            currentQuestion =
-                Map<String, dynamic>.from(newQuestion);
+      final response =
+          await provider.getActiveQuestion(widget.pin);
 
-            currentRound = responseRound;
-            questionVersion++;
+      if (!mounted || isGameFinished) return;
 
-            // Menghapus jawaban sebelumnya
-            selectedAnswer = null;
-            answerController.clear();
+      final responseRound =
+          (response['round'] as num).toInt();
 
-            isSubmitted = false;
-            isLoading = false;
-          });
-        }
+      final newQuestion = response['question'];
+
+      if (newQuestion == null) return;
+
+      final updatedQuestion =
+          Map<String, dynamic>.from(newQuestion);
+
+      final updatedQuestionId =
+          updatedQuestion['id']?.toString() ??
+          updatedQuestion['questionId']?.toString();
+
+      // Pastikan soal benar-benar berbeda atau ronde berubah.
+      if (responseRound <= currentRound &&
+          updatedQuestionId == currentQuestionId) {
+        return;
       }
+
+      setState(() {
+        currentQuestion = updatedQuestion;
+
+        currentRound = responseRound;
+        currentQuestionId = updatedQuestionId;
+
+        questionVersion++;
+
+        // Reset jawaban sebelumnya.
+        selectedAnswer = null;
+        answerController.clear();
+
+        isSubmitted = false;
+        isLoading = false;
+      });
     } catch (e) {
-      // Pemeriksaan akan dicoba kembali pada polling berikutnya.
+      // Polling akan mencoba kembali pada pemeriksaan berikutnya.
     } finally {
       isChecking = false;
     }
   }
 
-  // Mengirim jawaban siswa ke backend
+  // Mengirim jawaban siswa.
   Future<void> submitAnswer() async {
     if (isLoading || isSubmitted || isGameFinished) return;
 
@@ -190,7 +223,7 @@ class _AnswerScreenState extends State<AnswerScreen> {
 
       if (!mounted) return;
 
-      // Hanya memperbarui status jika masih soal yang sama
+      // Hanya memperbarui status jika soal belum berubah.
       if (submittedVersion == questionVersion) {
         setState(() {
           isSubmitted = true;
@@ -223,7 +256,7 @@ class _AnswerScreenState extends State<AnswerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Tampilan ketika permainan selesai
+    // Tampilan ketika permainan selesai.
     if (isGameFinished) {
       return Scaffold(
         appBar: AppBar(
@@ -308,7 +341,7 @@ class _AnswerScreenState extends State<AnswerScreen> {
 
             const SizedBox(height: 24),
 
-            // Pilihan ganda
+            // Pilihan ganda.
             if (options.isNotEmpty)
               Expanded(
                 child: ListView.builder(
@@ -330,7 +363,7 @@ class _AnswerScreenState extends State<AnswerScreen> {
                 ),
               )
 
-            // Jawaban essay
+            // Jawaban essay.
             else
               TextField(
                 controller: answerController,
@@ -344,11 +377,13 @@ class _AnswerScreenState extends State<AnswerScreen> {
 
             const SizedBox(height: 20),
 
-            // Tombol submit
+            // Tombol submit.
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: isLoading || isSubmitted
+                onPressed: isLoading ||
+                        isSubmitted ||
+                        isGameFinished
                     ? null
                     : submitAnswer,
                 child: isLoading
