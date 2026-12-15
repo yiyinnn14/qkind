@@ -22,15 +22,23 @@ class ApiService {
   static final ApiService instance = ApiService._();
 
   // =========================================================
+  // BASE URL - Backend di laptop Selinda
+  // =========================================================
+  // Web / Chrome / Windows / Android:
+  // Gunakan IP laptop Selinda dalam jaringan yang sama.
+  String baseUrl = 'http://172.20.10.3:4000';
+
+  // =========================================================
   // BASE URL
   // =========================================================
+
 
   /// Chrome / Web       : http://localhost:4000
   /// Android Emulator   : http://10.0.2.2:4000
   /// HP asli            : http://IP-LAPTOP:4000
-  String baseUrl = kIsWeb
-    ? 'http://localhost:4000'
-    : 'http://10.0.2.2:4000';
+  String get baseUrl => kIsWeb
+    ? 'http://172.20.10.3:4000'
+    : 'http://172.20.10.3:4000';
   /// Token login guru atau token join siswa.
   String? _token;
 

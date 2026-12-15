@@ -1,9 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import 'providers/game_provider.dart';
-import 'screens/join_screen.dart';
+import 'screens/home_screen.dart';
 
 void main() {
   runApp(
@@ -26,7 +25,7 @@ class QKindApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         useMaterial3: true,
       ),
-      home: const JoinScreen(),
+      home: const HomeScreen(),
     );
   }
 }
