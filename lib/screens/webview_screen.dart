@@ -19,16 +19,23 @@ class _MateriWebviewScreenState extends State<MateriWebviewScreen> {
   late final WebViewController _controller;
   bool _loading = true;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(NavigationDelegate(
-        onPageFinished: (_) => setState(() => _loading = false),
-      ))
-      ..loadRequest(Uri.parse(widget.url));
-  }
+ @override
+void initState() {
+  super.initState();
+
+  _controller = WebViewController()
+    ..setJavaScriptMode(JavaScriptMode.unrestricted)
+    ..setNavigationDelegate(
+      NavigationDelegate(
+        onPageFinished: (_) {
+          if (mounted) {
+            setState(() => _loading = false);
+          }
+        },
+      ),
+    )
+    ..loadRequest(Uri.parse(widget.url));
+}
 
   @override
   Widget build(BuildContext context) {
