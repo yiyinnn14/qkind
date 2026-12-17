@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 
@@ -24,21 +23,9 @@ class ApiService {
   // =========================================================
   // BASE URL - Backend di laptop Selinda
   // =========================================================
-  // Web / Chrome / Windows / Android:
-  // Gunakan IP laptop Selinda dalam jaringan yang sama.
+  // Pastikan IP ini sesuai dengan IP laptop yang menjalankan backend.
   String baseUrl = 'http://172.20.10.3:4000';
 
-  // =========================================================
-  // BASE URL
-  // =========================================================
-
-
-  /// Chrome / Web       : http://localhost:4000
-  /// Android Emulator   : http://10.0.2.2:4000
-  /// HP asli            : http://IP-LAPTOP:4000
-  String get baseUrl => kIsWeb
-    ? 'http://172.20.10.3:4000'
-    : 'http://172.20.10.3:4000';
   /// Token login guru atau token join siswa.
   String? _token;
 
@@ -57,13 +44,13 @@ class ApiService {
   // =========================================================
 
   Future<dynamic> _send(
-    String method,
-    String path, {
-    Map<String, dynamic>? body,
-    Map<String, String>? query,
-  }) async {
+      String method,
+      String path, {
+        Map<String, dynamic>? body,
+        Map<String, String>? query,
+      }) async {
     final uri =
-        Uri.parse('$baseUrl$path').replace(queryParameters: query);
+    Uri.parse('$baseUrl$path').replace(queryParameters: query);
 
     final headers = <String, String>{
       'Content-Type': 'application/json',
@@ -92,16 +79,16 @@ class ApiService {
       }
 
       final data =
-          res.body.isEmpty ? null : jsonDecode(res.body);
+      res.body.isEmpty ? null : jsonDecode(res.body);
 
       if (res.statusCode >= 200 && res.statusCode < 300) {
         return data;
       }
 
       final msg =
-          (data is Map && data['error'] != null)
-              ? data['error'].toString()
-              : 'Terjadi kesalahan (${res.statusCode})';
+      (data is Map && data['error'] != null)
+          ? data['error'].toString()
+          : 'Terjadi kesalahan (${res.statusCode})';
 
       throw ApiException(msg, res.statusCode);
     } on ApiException {
@@ -115,20 +102,20 @@ class ApiService {
 
       throw ApiException(
         'Tidak bisa terhubung ke server. '
-        'Pastikan server menyala dan alamat benar.',
+            'Pastikan server menyala dan alamat benar.',
       );
     }
   }
 
   Future<Map<String, dynamic>> _map(
-    Future<dynamic> f,
-  ) async {
+      Future<dynamic> f,
+      ) async {
     return Map<String, dynamic>.from(await f as Map);
   }
 
   Future<List<dynamic>> _list(
-    Future<dynamic> f,
-  ) async {
+      Future<dynamic> f,
+      ) async {
     return List<dynamic>.from(await f as List);
   }
 
@@ -210,10 +197,10 @@ class ApiService {
 
   /// Guru menampilkan soal baru.
   Future<Map<String, dynamic>> showQuestion(
-    String pin, {
-    String? questionId,
-    String? topic,
-  }) {
+      String pin, {
+        String? questionId,
+        String? topic,
+      }) {
     return _map(
       _send(
         'POST',
@@ -312,9 +299,9 @@ class ApiService {
 
   /// Guru mengambil jawaban siswa.
   Future<List<dynamic>> getAnswers(
-    String pin, {
-    String? questionId,
-  }) {
+      String pin, {
+        String? questionId,
+      }) {
     return _list(
       _send(
         'GET',
@@ -356,9 +343,9 @@ class ApiService {
 
   /// Memeriksa kondisi room secara berkala.
   Stream<Map<String, dynamic>> watchRoom(
-    String pin, {
-    Duration interval = const Duration(seconds: 2),
-  }) async* {
+      String pin, {
+        Duration interval = const Duration(seconds: 2),
+      }) async* {
     while (true) {
       try {
         yield await getRoom(pin);
@@ -372,9 +359,9 @@ class ApiService {
 
   /// Memeriksa leaderboard secara berkala.
   Stream<List<dynamic>> watchLeaderboard(
-    String pin, {
-    Duration interval = const Duration(seconds: 2),
-  }) async* {
+      String pin, {
+        Duration interval = const Duration(seconds: 2),
+      }) async* {
     while (true) {
       try {
         yield await getLeaderboard(pin);
@@ -388,10 +375,10 @@ class ApiService {
 
   /// Memeriksa jawaban siswa secara berkala.
   Stream<List<dynamic>> watchAnswers(
-    String pin, {
-    String? questionId,
-    Duration interval = const Duration(seconds: 2),
-  }) async* {
+      String pin, {
+        String? questionId,
+        Duration interval = const Duration(seconds: 2),
+      }) async* {
     while (true) {
       try {
         yield await getAnswers(
